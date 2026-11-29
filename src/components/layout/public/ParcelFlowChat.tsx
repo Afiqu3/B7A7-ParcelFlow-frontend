@@ -9,22 +9,12 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { FetchError } from "ofetch";
 import { useEffect, useRef, useState } from "react";
+import type { AIChatMessage } from "@/api";
+import { sendChatMessage } from "@/api";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function isChatReply(value: unknown): value is { reply: string } {
-  return isRecord(value) && typeof value.reply === "string";
-}
-
-const WELCOME_MESSAGE: ChatMessage = {
+const WELCOME_MESSAGE: AIChatMessage = {
   role: "assistant",
   content:
     "Hi! I’m the ParcelFlow assistant. Ask me about parcel delivery, payments, tracking, or riding with us.",
@@ -32,7 +22,7 @@ const WELCOME_MESSAGE: ChatMessage = {
 
 export default function ParcelFlowChat() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState<AIChatMessage[]>([WELCOME_MESSAGE]);
   const [draft, setDraft] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
@@ -65,7 +55,7 @@ export default function ParcelFlowChat() {
     const content = draft.trim();
     if (!content || isSending) return;
 
-    const userMessage: ChatMessage = { role: "user", content };
+    const userMessage: AIChatMessage = { role: "user", content };
     const conversation = [...messages.slice(1), userMessage].slice(-12);
     setMessages((current) => [...current, userMessage]);
     setDraft("");
@@ -73,38 +63,27 @@ export default function ParcelFlowChat() {
     setIsSending(true);
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: conversation }),
-      });
-      const result: unknown = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          result &&
-          typeof result === "object" &&
-          "error" in result &&
-          typeof result.error === "string"
-            ? result.error
-            : "Chat is unavailable right now. Please try again.";
-        throw new Error(message);
-      }
-
-      if (!isChatReply(result)) {
-        throw new Error("Chat is unavailable right now. Please try again.");
+      const response = await sendChatMessage(conversation);
+      if (!response.success || typeof response.data?.reply !== "string") {
+        throw new Error(
+          response.message ||
+            "Chat is unavailable right now. Please try again.",
+        );
       }
 
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: result.reply },
+        { role: "assistant", content: response.data.reply },
       ]);
     } catch (sendError) {
-      setError(
-        sendError instanceof Error
-          ? sendError.message
-          : "Message could not be sent. Please try again.",
-      );
+      const errorMessage =
+        sendError instanceof FetchError &&
+        typeof sendError.data?.message === "string"
+          ? sendError.data.message
+          : sendError instanceof Error
+            ? sendError.message
+            : "Message could not be sent. Please try again.";
+      setError(errorMessage);
     } finally {
       setIsSending(false);
     }

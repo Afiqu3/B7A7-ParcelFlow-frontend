@@ -1,4 +1,5 @@
 export * from "./admin.api";
+export * from "./ai.api";
 export * from "./assignment.api";
 export * from "./auth.api";
 export * from "./location.api";

@@ -7,8 +7,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { FetchError } from "ofetch";
 import { useState } from "react";
-import { adminStats, merchantStats, riderStats } from "@/api";
+import { generateDashboardReport } from "@/api";
 import {
   Dialog,
   DialogContent,
@@ -16,30 +17,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { UserRole } from "@/types";
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-async function getDashboardStats(role: UserRole) {
-  const response =
-    role === "MERCHANT"
-      ? await merchantStats()
-      : role === "RIDER"
-        ? await riderStats()
-        : await adminStats();
-
-  if (!response.success || !response.data) {
-    throw new Error(
-      "Could not load dashboard data. Please refresh and try again.",
-    );
-  }
-
-  return response.data;
-}
-
-export default function DashboardReportButton({ role }: { role: UserRole }) {
+export default function DashboardReportButton() {
   const [open, setOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [report, setReport] = useState("");
@@ -54,33 +33,24 @@ export default function DashboardReportButton({ role }: { role: UserRole }) {
     setError("");
 
     try {
-      const stats = await getDashboardStats(role);
-      const response = await fetch("/api/dashboard-report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, stats }),
-      });
-      const result: unknown = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          isRecord(result) && typeof result.error === "string"
-            ? result.error
-            : "Could not generate your report. Please try again.";
-        throw new Error(message);
+      const response = await generateDashboardReport();
+      if (!response.success || typeof response.data?.report !== "string") {
+        throw new Error(
+          response.message ||
+            "Could not generate your report. Please try again.",
+        );
       }
 
-      if (!isRecord(result) || typeof result.report !== "string") {
-        throw new Error("The report service returned an invalid response.");
-      }
-
-      setReport(result.report);
+      setReport(response.data.report);
     } catch (generationError) {
-      setError(
-        generationError instanceof Error
-          ? generationError.message
-          : "Could not generate your report. Please try again.",
-      );
+      const errorMessage =
+        generationError instanceof FetchError &&
+        typeof generationError.data?.message === "string"
+          ? generationError.data.message
+          : generationError instanceof Error
+            ? generationError.message
+            : "Could not generate your report. Please try again.";
+      setError(errorMessage);
     } finally {
       setIsGenerating(false);
     }

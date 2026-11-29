@@ -15,14 +15,14 @@ one client (`src/lib/apiClient.ts`, ofetch-based) and one hook layer
 - **Binary:** invoice download uses `responseType: "blob"`
   (`apiClient<Blob, "blob">`); everything else is JSON.
 
-## AI chatbot
+## AI features
 
-The public chatbot uses the frontend's Next.js Route Handler at
-`POST /api/chat`. This is separate from the ParcelFlow backend API configured
-by `NEXT_PUBLIC_API_BASE_URL`.
+Both AI features use the ParcelFlow backend through the shared client and
+`NEXT_PUBLIC_API_BASE_URL`.
 
-The request body is:
+### Chat
 
+`POST /ai/chat` is public. The request body is:
 ```json
 {
   "messages": [
@@ -33,13 +33,13 @@ The request body is:
 }
 ```
 
-The route accepts 1–12 messages, requires the last message to be from the
-user, limits each message to 1,200 characters, and limits the request body
-to 20 KB. On success it returns `{ "reply": "..." }`; invalid requests
-return 400/413 and provider failures return 503.
+The backend accepts 1–12 messages, requires the last message to be from the
+user, and limits each message to 1,200 characters and the request body to
+20 KB. Success uses the standard API envelope with `data.reply`; invalid
+requests return 400/413 and provider failures return 503.
 
-For each request, the server sends the supplied conversation and a fixed
-`SYSTEM_PROMPT` (in `src/app/api/chat/route.ts`) to the AI provider. The prompt
+For each request, the backend sends the supplied conversation and a fixed
+support prompt to the AI provider. The prompt
 describes the assistant's support role and lists useful page paths such as
 `/pricing` and `/how-it-works`. Those paths are suggestions for directing the
 user, **not content the AI has fetched or read**. The route does not crawl the
@@ -48,19 +48,22 @@ Therefore, the bot should not be relied on for current prices, policies, or
 personalized parcel status unless that information is explicitly supplied in
 the prompt or conversation.
 
-The server tries configured providers in order: Gemini, Groq, then OpenRouter,
-skipping providers without a key and falling back when a provider fails.
-Configure at least one server-only `GEMINI_API_KEY`, `GROQ_API_KEY`, or
-`OPENROUTER_API_KEY`; optional URL/model overrides and defaults are listed in
-`.env.example`. Never expose these keys through `NEXT_PUBLIC_*`. Chat content
-is sent to the configured third-party provider that handles the request, so
-users should not submit passwords, payment credentials, verification codes,
-or other sensitive information.
+### Dashboard report
 
-`POST /api/chat` requires a Next.js server runtime. It is available under
-`npm run dev`, but a static export (`output: "export"`) cannot serve this
-request-dependent handler. Production deployments that need the chatbot must
-use a server-capable Next.js deployment.
+`POST /ai/dashboard-report` requires an authenticated merchant, rider, admin,
+or super admin. It takes no client-supplied metrics: the backend identifies
+the signed-in user, fetches the corresponding trusted dashboard statistics,
+and generates the report. The response uses the standard API envelope with
+`data.report`.
+
+The backend tries configured providers in order: Gemini, Groq, then OpenRouter,
+skipping providers without a key and falling back when a provider fails.
+Configure at least one server-only provider key and optional URL/model
+overrides in the **backend** environment. Never expose these keys through
+`NEXT_PUBLIC_*`. Chat content is sent to the configured third-party provider
+that handles the request, so users should not submit passwords, payment
+credentials, verification codes, or other sensitive information. Both
+endpoints are served by Express and work with the frontend's static export.
 
 ## Response envelope
 

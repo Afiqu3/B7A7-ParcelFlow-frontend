@@ -101,7 +101,7 @@ export default function DashboardTopbar({ role }: { role: UserRole }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <DashboardReportButton role={role} />
+          <DashboardReportButton />
           <ThemeToggle variant="surface" />
           <Link
             href={ROUTES.home}
