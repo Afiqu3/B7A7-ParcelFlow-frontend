@@ -13,6 +13,7 @@ import { FetchError } from "ofetch";
 import { useEffect, useRef, useState } from "react";
 import type { AIChatMessage } from "@/api";
 import { sendChatMessage } from "@/api";
+import MarkdownContent from "@/components/shared/MarkdownContent";
 
 const WELCOME_MESSAGE: AIChatMessage = {
   role: "assistant",
@@ -152,13 +153,17 @@ export default function ParcelFlowChat() {
                   }
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: shouldReduceMotion ? 0.1 : 0.18 }}
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                  className={`min-w-0 max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
                     message.role === "user"
-                      ? "self-end rounded-br-md bg-brand text-white"
+                      ? "self-end rounded-br-md bg-brand text-sm leading-relaxed text-white"
                       : "self-start rounded-bl-md bg-card text-secondary ring-1 ring-secondary/8"
                   }`}
                 >
-                  {message.content}
+                  {message.role === "assistant" ? (
+                    <MarkdownContent content={message.content} />
+                  ) : (
+                    message.content
+                  )}
                 </motion.div>
               ))}
               {isSending ? (

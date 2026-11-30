@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FetchError } from "ofetch";
 import { useState } from "react";
 import { generateDashboardReport } from "@/api";
+import MarkdownContent from "@/components/shared/MarkdownContent";
 import {
   Dialog,
   DialogContent,
@@ -151,9 +152,9 @@ export default function DashboardReportButton() {
                   key="report"
                   initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="whitespace-pre-wrap text-sm leading-7 text-secondary"
+                  className="rounded-2xl border border-secondary/8 bg-card px-4 py-4 shadow-sm sm:px-5 sm:py-5"
                 >
-                  {report}
+                  <MarkdownContent content={report} variant="report" />
                 </motion.div>
               )}
             </AnimatePresence>
