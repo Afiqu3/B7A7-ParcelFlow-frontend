@@ -8,7 +8,7 @@ import { ROUTES } from "@/constants";
 import CtaLink from "./CtaLink";
 import { Container, PulseDot, RoutePath, SvgPulseDot } from "./decor";
 import { EASE_OUT } from "./motion";
-import TrackingCard from "./TrackingCard";
+import ParcelJourney from "./ParcelJourney";
 import "swiper/css";
 import "swiper/css/effect-fade";
 
@@ -75,7 +75,7 @@ export default function Hero() {
           {HERO_BACKGROUNDS.map((image) => (
             <SwiperSlide key={image}>
               <div
-                className="size-full bg-cover bg-center"
+                className="w-full h-full bg-cover bg-center bg-no-repeat"
                 style={{ backgroundImage: `url("${image}")` }}
               />
             </SwiperSlide>
@@ -96,7 +96,7 @@ export default function Hero() {
         >
           <motion.p
             variants={fade}
-            className="inline-flex items-center gap-2.5 rounded-full bg-brand-card px-3.5 py-1.5 font-heading text-[13px] font-semibold text-brand-cream ring-1 ring-white/5"
+            className="inline-flex items-center gap-2.5 rounded-full bg-brand-card px-3.5 py-1.5 font-heading text-[10px] font-semibold text-brand-cream ring-1 ring-white/5"
           >
             <PulseDot />
             Courier &amp; payments for Bangladeshi merchants
@@ -139,7 +139,7 @@ export default function Hero() {
           </motion.div>
 
           <motion.div variants={fade} className="relative mt-7">
-            {/* Dotted route running behind the chips toward the card */}
+            {/* Dotted route running behind the chips toward the journey scene */}
             <svg
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 -left-35 hidden h-60 w-225 -translate-y-40 overflow-visible text-brand-line lg:block"
@@ -167,8 +167,9 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        <div className="relative z-10 mx-auto w-full max-w-104 pr-3.5 pb-3.5 lg:mr-0">
-          <TrackingCard />
+        {/* The scene is wider than the old card, so the max-width is relaxed. */}
+        <div className="relative z-10 mx-auto w-full max-w-xl lg:mr-0 lg:max-w-none">
+          <ParcelJourney />
         </div>
       </Container>
     </section>
