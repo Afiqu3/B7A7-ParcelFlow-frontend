@@ -194,7 +194,6 @@ export default function ParcelFlowChat() {
                   ref={inputRef}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  maxLength={1200}
                   placeholder="Ask ParcelFlow…"
                   aria-label="Your message"
                   className="h-11 min-w-0 flex-1 rounded-xl border border-secondary/12 bg-card px-3.5 text-sm text-secondary outline-none transition focus:border-brand-orange focus:ring-3 focus:ring-brand-orange/20 disabled:opacity-60"
@@ -214,7 +213,7 @@ export default function ParcelFlowChat() {
                   aria-hidden="true"
                   className="mt-0.5 size-3 shrink-0"
                 />
-                AI can make mistakes. Don’t share passwords, payment details, or
+                AI can make mistakes. Don't share passwords, payment details, or
                 verification codes.
               </p>
             </div>
