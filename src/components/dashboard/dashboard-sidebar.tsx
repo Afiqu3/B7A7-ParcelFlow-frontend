@@ -24,6 +24,7 @@ import { QUICK_ACTIONS, ROLE_HOME, ROLE_LABEL, SIDEBAR_ROUTES } from "@/routes";
 import type { UserRole } from "@/types";
 import DashboardUser from "./dashboard-user";
 import { findActiveNav } from "./nav";
+import { ROUTES } from "@/constants";
 
 // Shared sizing for every row, expanded (h-10) and collapsed (a 40px square).
 const rowClass =
@@ -63,7 +64,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
       <div className="contents font-sans">
         <SidebarHeader className="gap-4 px-2 pt-3">
           <Link
-            href={ROLE_HOME[role]}
+            href={ROUTES.home}
             onClick={closeOnMobile}
             className="group/brand flex items-center gap-2.5 rounded-xl px-1.5 py-1 outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
           >

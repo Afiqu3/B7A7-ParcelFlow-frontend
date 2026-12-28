@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type MarkdownContentProps = {
   content: string;
@@ -95,18 +96,43 @@ export default function MarkdownContent({
         {children}
       </a>
     ),
+    table: ({ children }) => (
+      <div className="my-4 max-w-full overflow-x-auto rounded-xl border border-secondary/10">
+        <table className="w-full min-w-max border-collapse text-left text-xs sm:text-sm">
+          {children}
+        </table>
+      </div>
+    ),
+    thead: ({ children }) => (
+      <thead className="bg-brand/6 text-secondary">{children}</thead>
+    ),
+    th: ({ children }) => (
+      <th className="border-b border-secondary/10 px-3 py-2.5 font-heading font-bold sm:px-4">
+        {children}
+      </th>
+    ),
+    td: ({ children }) => (
+      <td className="border-b border-secondary/8 px-3 py-2.5 align-top last:border-b-0 sm:px-4">
+        {children}
+      </td>
+    ),
+    tr: ({ children }) => (
+      <tr className="even:bg-secondary/2.5">{children}</tr>
+    ),
     hr: () => <hr className="my-4 border-secondary/10" />,
   };
 
   return (
     <div
-      className={`min-w-0 break-words ${
+      className={`min-w-0 wrap-break-word ${
         isReport
           ? "text-sm leading-7 text-secondary/85 sm:text-[15px]"
           : "text-sm leading-relaxed text-secondary"
       }`}
     >
-      <ReactMarkdown components={components}>{content}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }
