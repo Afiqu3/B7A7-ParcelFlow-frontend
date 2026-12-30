@@ -96,6 +96,7 @@ export interface Parcel {
     codFee: number;
     totalCharge: number;
     status: ParcelStatus;
+    hasActivePickupAssignment?: boolean;
     reattemptCount?: number;
     maxReattempts?: number;
     cancelledAt?: string;

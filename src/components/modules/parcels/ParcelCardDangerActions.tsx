@@ -26,7 +26,9 @@ type ConfirmMode = "cancel" | "delete";
 const canCancelStatus = (status: Parcel["status"]) =>
     status === "CREATED" || status === "PICKUP_ASSIGNED";
 
-const canDeleteStatus = (status: Parcel["status"]) => status === "CREATED";
+const canDeleteParcel = (parcel: Parcel) =>
+    parcel.status === "CREATED" &&
+    parcel.hasActivePickupAssignment === false;
 
 /**
  * Cancel + delete icon buttons for a parcel card, each guarded by a
@@ -50,7 +52,7 @@ export default function ParcelCardDangerActions({
         useDeleteParcelByMerchant(parcel.id);
     const busy = cancelling || deleting;
 
-    if (!canCancelStatus(parcel.status) && !canDeleteStatus(parcel.status)) {
+    if (!canCancelStatus(parcel.status) && !canDeleteParcel(parcel)) {
         return null;
     }
 
@@ -148,7 +150,7 @@ export default function ParcelCardDangerActions({
                         <Ban className="size-4" strokeWidth={2.25} />
                     </button>
                 ) : null}
-                {canDeleteStatus(parcel.status) ? (
+                {canDeleteParcel(parcel) ? (
                     <button
                         type="button"
                         onClick={() => setConfirm("delete")}
