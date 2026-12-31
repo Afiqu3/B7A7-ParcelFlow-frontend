@@ -6,6 +6,7 @@ import {
     Building2,
     CircleAlert,
     Loader2,
+    MapPin,
     Phone,
     RefreshCw,
     RotateCcw,
@@ -17,6 +18,7 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { FetchError } from "ofetch";
+import z from "zod";
 import { ROUTES } from "@/constants";
 import { useGetMerchantProfile, useUpdateMerchantProfile } from "@/hooks";
 import type { Merchant, MerchantUpdatePayload } from "@/types";
@@ -31,16 +33,11 @@ import {
 import { Button } from "../ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 import { Skeleton } from "../ui/skeleton";
 
 const inputClass =
     "h-11 rounded-xl border-secondary/15 bg-background text-secondary shadow-none placeholder:text-secondary/40 focus-visible:border-brand-orange focus-visible:ring-3 focus-visible:ring-brand-orange/30 aria-invalid:border-destructive/60";
-
-// The API accepts partial updates, but this form always carries all three
-// values (prefilled from the server), so validate them as complete while
-// reusing the shared rules above.
-const updateMerchantProfileFormSchema =
-    updateMerchantProfileSchema.required();
 
 /** Update-profile form: prefills from the merchant profile, PATCHes only
  *  changed fields, then returns to the profile page. */
@@ -89,11 +86,24 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
     const { mutate: update, isPending } = useUpdateMerchantProfile();
 
     const profile = merchant.merchantProfile;
+    const updateMerchantProfileFormSchema = updateMerchantProfileSchema
+        .required()
+        .extend({
+            address: z
+                .string()
+                .trim()
+                .min(
+                    profile.address ? 1 : 0,
+                    "Address is required",
+                )
+                .max(255, "Address must be at most 255 characters"),
+        });
     const initial = useMemo(
         () => ({
             name: merchant.name,
             phone: profile.phone,
             businessName: profile.businessName ?? "",
+            address: profile.address ?? "",
         }),
         [merchant, profile],
     );
@@ -112,11 +122,13 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
             const name = value.name.trim();
             const phone = value.phone.trim();
             const businessName = value.businessName.trim();
+            const address = value.address.trim();
             if (name !== merchant.name) payload.name = name;
             if (phone !== profile.phone) payload.phone = phone;
             if (businessName !== (profile.businessName ?? "")) {
                 payload.businessName = businessName;
             }
+            if (address !== (profile.address ?? "")) payload.address = address;
 
             if (Object.keys(payload).length === 0) {
                 toast.info("No changes to save", {
@@ -170,7 +182,7 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
                 {/* Card header */}
                 <motion.div
                     variants={itemVariants}
-                    className="flex flex-col gap-4 border-b border-secondary/8 bg-gradient-to-r from-brand-cream via-brand-cream/40 to-transparent px-5 py-5 sm:flex-row sm:items-center sm:px-6"
+                    className="flex flex-col gap-4 border-b border-secondary/8 bg-linear-to-r from-brand-cream via-brand-cream/40 to-transparent px-5 py-5 sm:flex-row sm:items-center sm:px-6"
                 >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-[0_12px_24px_-12px_rgba(15,32,86,0.7)]">
                         <UserRoundPen className="size-5" strokeWidth={2.25} />
@@ -400,6 +412,72 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
                                 </form.Field>
                             </div>
 
+                            <motion.div variants={itemVariants}>
+                                <form.Field name="address">
+                                    {(field) => {
+                                        const isInvalid =
+                                            field.state.meta.isTouched &&
+                                            !field.state.meta.isValid;
+                                        return (
+                                            <Field data-invalid={isInvalid}>
+                                                <FieldLabel
+                                                    htmlFor={field.name}
+                                                    className="font-heading font-bold text-secondary"
+                                                >
+                                                    Address
+                                                </FieldLabel>
+                                                <div className="relative">
+                                                    <MapPin
+                                                        aria-hidden
+                                                        className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-secondary/35"
+                                                    />
+                                                    <Textarea
+                                                        id={field.name}
+                                                        name={field.name}
+                                                        autoComplete="street-address"
+                                                        maxLength={255}
+                                                        placeholder="Your business or pickup address"
+                                                        value={
+                                                            field.state.value
+                                                        }
+                                                        onChange={(event) =>
+                                                            field.handleChange(
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        onBlur={
+                                                            field.handleBlur
+                                                        }
+                                                        aria-invalid={
+                                                            isInvalid
+                                                        }
+                                                        className="min-h-24 resize-y rounded-xl border-secondary/15 bg-background pl-10 text-secondary shadow-none placeholder:text-secondary/40 focus-visible:border-brand-orange focus-visible:ring-3 focus-visible:ring-brand-orange/30 aria-invalid:border-destructive/60"
+                                                    />
+                                                </div>
+                                                <AnimatePresence>
+                                                    {isInvalid && (
+                                                        <motion.div
+                                                            key={`${field.name}-error`}
+                                                            {...errorMotion}
+                                                            className="overflow-hidden"
+                                                        >
+                                                            <FieldError
+                                                                errors={
+                                                                    field.state
+                                                                        .meta
+                                                                        .errors
+                                                                }
+                                                            />
+                                                        </motion.div>
+                                                    )}
+                                                </AnimatePresence>
+                                            </Field>
+                                        );
+                                    }}
+                                </form.Field>
+                            </motion.div>
+
                             {/* Actions */}
                             <motion.div
                                 variants={itemVariants}
@@ -410,14 +488,16 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
                                         state.values.name,
                                         state.values.phone,
                                         state.values.businessName,
+                                        state.values.address,
                                     ]}
                                 >
-                                    {([name, phone, businessName]) => {
+                                    {([name, phone, businessName, address]) => {
                                         const pristine =
                                             name === initial.name &&
                                             phone === initial.phone &&
                                             businessName ===
-                                                initial.businessName;
+                                                initial.businessName &&
+                                            address === initial.address;
                                         return (
                                             <>
                                                 <Button

@@ -13,6 +13,7 @@ import {
     Fingerprint,
     LayoutDashboard,
     Mail,
+    MapPin,
     Phone,
     RefreshCw,
     ShieldCheck,
@@ -112,6 +113,13 @@ function ProfileContent({ merchant }: { merchant: Merchant }) {
             icon: Building2,
             label: "Business name",
             value: profile.businessName || "Not set",
+        },
+        {
+            icon: MapPin,
+            label: "Address",
+            value: profile.address || "Not provided",
+            fullWidth: true,
+            wrap: true,
         },
     ];
 
@@ -214,7 +222,7 @@ function ProfileContent({ merchant }: { merchant: Merchant }) {
                         {details.map((item) => (
                             <div
                                 key={item.label}
-                                className="flex items-start gap-3 rounded-xl border border-secondary/8 px-3.5 py-3 transition-colors hover:bg-secondary/3"
+                                className={`flex items-start gap-3 rounded-xl border border-secondary/8 px-3.5 py-3 transition-colors hover:bg-secondary/3 ${"fullWidth" in item && item.fullWidth ? "sm:col-span-2" : ""}`}
                             >
                                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/8 text-brand ring-1 ring-brand/10 ring-inset">
                                     <item.icon
@@ -226,7 +234,13 @@ function ProfileContent({ merchant }: { merchant: Merchant }) {
                                     <dt className="text-xs font-medium text-secondary/60">
                                         {item.label}
                                     </dt>
-                                    <dd className="truncate font-heading text-sm font-bold text-secondary">
+                                    <dd
+                                        className={`font-heading text-sm font-bold text-secondary ${
+                                            "wrap" in item && item.wrap
+                                                ? "wrap-break-word"
+                                                : "truncate"
+                                        }`}
+                                    >
                                         {item.href ? (
                                             <a
                                                 href={item.href}

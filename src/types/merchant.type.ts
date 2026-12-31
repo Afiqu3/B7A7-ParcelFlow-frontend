@@ -22,6 +22,7 @@ export interface Merchant {
         email: string;
         businessName: null | string;
         phone: string;
+        address: string;
         isDeleted: boolean;
         deletedAt: null | string;
         createdAt: string;
@@ -34,6 +35,7 @@ export interface MerchantUpdatePayload {
     name?: string;
     phone?: string;
     businessName?: string;
+    address?: string;
 }
 
 export interface MerchantParams {

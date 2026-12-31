@@ -7,6 +7,7 @@ import { Marker, MarkerContent } from "../ui/marker";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { useForm } from "@tanstack/react-form";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeClosed } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -42,6 +43,7 @@ export default function RegisterForm() {
         email: "",
         businessName: "",
         phone: "",
+        address: "",
         password: "",
     };
 
@@ -63,6 +65,7 @@ export default function RegisterForm() {
                 password: value.password,
                 merchantProfile: {
                     phone: value.phone,
+                    address: value.address.trim(),
                     ...(businessName && { businessName }),
                 },
             };
@@ -336,6 +339,60 @@ export default function RegisterForm() {
                                                     aria-invalid={isInvalid}
                                                     placeholder="01XXXXXXXXX"
                                                     className="border-2 border-secondary/20"
+                                                />
+                                                <AnimatePresence>
+                                                    {isInvalid && (
+                                                        <motion.div
+                                                            key={`${field.name}-error`}
+                                                            {...errorMotion}
+                                                            className="overflow-hidden"
+                                                        >
+                                                            <FieldError
+                                                                errors={
+                                                                    field.state
+                                                                        .meta
+                                                                        .errors
+                                                                }
+                                                            />
+                                                        </motion.div>
+                                                    )}
+                                                </AnimatePresence>
+                                            </Field>
+                                        );
+                                    }}
+                                </form.Field>
+                            </motion.div>
+
+                            <motion.div variants={itemVariants}>
+                                <form.Field name="address">
+                                    {(field) => {
+                                        const isInvalid =
+                                            field.state.meta.isTouched &&
+                                            !field.state.meta.isValid;
+
+                                        return (
+                                            <Field data-invalid={isInvalid}>
+                                                <FieldLabel
+                                                    htmlFor={field.name}
+                                                    className="text-secondary font-heading font-bold"
+                                                >
+                                                    Address
+                                                </FieldLabel>
+                                                <Textarea
+                                                    id={field.name}
+                                                    name={field.name}
+                                                    autoComplete="street-address"
+                                                    maxLength={255}
+                                                    onChange={(event) =>
+                                                        field.handleChange(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    onBlur={field.handleBlur}
+                                                    value={field.state.value}
+                                                    aria-invalid={isInvalid}
+                                                    placeholder="Your business or pickup address"
+                                                    className="min-h-20 resize-y border-2 border-secondary/20"
                                                 />
                                                 <AnimatePresence>
                                                     {isInvalid && (

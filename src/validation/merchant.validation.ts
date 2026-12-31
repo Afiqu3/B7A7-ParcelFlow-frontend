@@ -13,6 +13,11 @@ export const updateMerchantProfileSchema = z.object({
         .min(1)
         .regex(BD_PHONE_REGEX, "Please provide a valid Bangladeshi number")
         .optional(),
+    address: z
+        .string()
+        .trim()
+        .min(1, "Address is required")
+        .max(255, "Address must be at most 255 characters"),
     businessName: z
         .string()
         .trim()

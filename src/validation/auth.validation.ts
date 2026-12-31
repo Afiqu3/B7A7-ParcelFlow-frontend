@@ -72,6 +72,11 @@ export const merchantRegistrationSchema = z.object({
         .trim()
         .min(1, { error: "Phone number is required", abort: true })
         .regex(BD_PHONE_REGEX, "Please provide a valid Bangladeshi number"),
+    address: z
+        .string()
+        .trim()
+        .min(1, "Address is required")
+        .max(255, "Address must be at most 255 characters"),
     businessName: z
         .string()
         .trim()
