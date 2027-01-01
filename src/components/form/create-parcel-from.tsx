@@ -37,6 +37,7 @@ import {
     useGetAllCities,
     useGetAllDistricts,
     useGetAllDivisions,
+    useGetMerchantProfile,
 } from "@/hooks";
 import type { CreateParcelPayload } from "@/types";
 import {
@@ -357,6 +358,11 @@ export default function CreateParcelForm() {
     const [deliveryDivisionId, setDeliveryDivisionId] = useState("");
     const [deliveryDistrictId, setDeliveryDistrictId] = useState("");
     const { mutate: create, isPending } = useCreateParcel();
+    const {
+        data: merchantResponse,
+        isPending: isMerchantPending,
+        refetch: refetchMerchantProfile,
+    } = useGetMerchantProfile();
     const divisionsQuery = useGetAllDivisions();
     const pickupDistrictsQuery = useGetAllDistricts(
         pickupDivisionId,
@@ -460,6 +466,30 @@ export default function CreateParcelForm() {
         },
     });
 
+    const fillPickupFromMerchantProfile = async () => {
+        let merchant = merchantResponse?.data;
+
+        if (!merchant) {
+            const result = await refetchMerchantProfile();
+            merchant = result.data?.data;
+        }
+
+        if (!merchant) {
+            toast.error("Couldn't load your profile details", {
+                description:
+                    "Please try again before filling in your pickup details.",
+            });
+            return;
+        }
+
+        form.setFieldValue("pickupContactName", merchant.name);
+        form.setFieldValue("pickupContactPhone", merchant.merchantProfile.phone);
+        form.setFieldValue(
+            "pickupAddressLine",
+            merchant.merchantProfile.address,
+        );
+    };
+
     return (
         <MotionConfig reducedMotion="user">
             <motion.div
@@ -527,6 +557,23 @@ export default function CreateParcelForm() {
                                 title="Pickup details"
                                 desc="Where should the rider collect the parcel?"
                             >
+                                <div className="flex justify-end">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={fillPickupFromMerchantProfile}
+                                        disabled={isMerchantPending}
+                                        className="h-9 rounded-xl border-secondary/15 bg-background px-3 text-xs font-bold text-secondary hover:border-brand-orange/40 hover:bg-brand-orange/5"
+                                    >
+                                        {isMerchantPending ? (
+                                            <Loader2 className="size-4 animate-spin" />
+                                        ) : (
+                                            <UserRound className="size-4" />
+                                        )}
+                                        Same as me
+                                    </Button>
+                                </div>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <form.Field name="pickupContactName">
                                         {(field) => {

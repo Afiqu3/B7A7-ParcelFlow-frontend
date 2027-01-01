@@ -152,7 +152,7 @@ export default function ChangePasswordForm() {
                 {/* Card header */}
                 <motion.div
                     variants={itemVariants}
-                    className="flex flex-col gap-4 border-b border-secondary/8 bg-gradient-to-r from-brand-cream via-brand-cream/40 to-transparent px-5 py-5 sm:flex-row sm:items-center sm:px-6"
+                    className="flex flex-col gap-4 border-b border-secondary/8 bg-linear-to-r from-brand-cream via-brand-cream/40 to-transparent px-5 py-5 sm:flex-row sm:items-center sm:px-6"
                 >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-[0_12px_24px_-12px_rgba(15,32,86,0.7)]">
                         <KeyRound className="size-5" strokeWidth={2.25} />
@@ -500,7 +500,7 @@ export default function ChangePasswordForm() {
                                 <Button
                                     type="submit"
                                     disabled={isPending}
-                                    className="h-11 flex-1 rounded-xl bg-brand-orange px-5 font-heading text-sm font-bold text-brand-ink shadow-[0_12px_28px_-12px_var(--color-brand-orange)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-70 sm:flex-none sm:px-8"
+                                    className="h-11 flex-1 rounded-xl bg-brand-orange px-5 py-3 font-heading text-sm font-bold text-brand-ink shadow-[0_12px_28px_-12px_var(--color-brand-orange)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-70 sm:flex-none sm:px-8"
                                 >
                                     <AnimatePresence
                                         initial={false}

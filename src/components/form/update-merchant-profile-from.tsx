@@ -505,7 +505,7 @@ function ProfileEditCard({ merchant }: { merchant: Merchant }) {
                                                     disabled={
                                                         isPending || pristine
                                                     }
-                                                    className="h-11 flex-1 rounded-xl bg-brand-orange px-5 font-heading text-sm font-bold text-brand-ink shadow-[0_12px_28px_-12px_var(--color-brand-orange)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-70 sm:flex-none sm:px-8"
+                                                    className="h-11 flex-1 rounded-xl bg-brand-orange px-5 py-3 font-heading text-sm font-bold text-brand-ink shadow-[0_12px_28px_-12px_var(--color-brand-orange)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-70 sm:flex-none sm:px-8"
                                                 >
                                                     <AnimatePresence
                                                         initial={false}
